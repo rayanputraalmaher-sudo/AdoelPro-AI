@@ -1,0 +1,12 @@
+{
+  "name": "@doelPro Studio v4.0 — TNI Edition",
+  "short_name": "@doelPro",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#161f12",
+  "theme_color": "#1f2a1a",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

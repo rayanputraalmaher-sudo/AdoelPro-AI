@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@doelPro Studio v4.0 — TNI Edition</title>
+  <meta name="theme-color" content="#1f2a1a">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tni-dark: #182214;
+      --tni-olive: #2f3e24;
+      --tni-mid: #435733;
+      --tni-gold: #d4af37;
+      --tni-sand: #f3f2ec;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--tni-sand);
+      color: #1c2419;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Subtle TNI Tactical Uniform Camo Texture */
+    .tni-camo-bar {
+      background:
+        radial-gradient(ellipse 140px 60px at 12% 35%, rgba(92, 112, 66, 0.32) 0%, transparent 70%),
+        radial-gradient(ellipse 180px 75px at 45% 80%, rgba(22, 30, 18, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 150px 55px at 78% 25%, rgba(110, 126, 78, 0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 120px 60px at 92% 85%, rgba(26, 36, 20, 0.45) 0%, transparent 70%),
+        linear-gradient(105deg, #161f12 0%, #27351e 48%, #3c4e2e 100%);
+    }
+    .paper-sheet {
+      background: #ffffff;
+      box-shadow: 0 12px 32px -12px rgba(24, 34, 20, 0.22), 0 2px 8px rgba(24, 34, 20, 0.08);
+      border: 1px solid #d6d3c4;
+      min-height: 760px;
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto;
+      overflow-wrap: break-word;
+    }
+    .paper-sheet h1 {
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 0.4rem;
+      line-height: 1.3;
+    }
+    .paper-sheet h2 {
+      font-weight: 700;
+      margin-top: 1.2rem;
+      margin-bottom: 0.45rem;
+      border-bottom: 1.5px solid #cbd5c0;
+      padding-bottom: 0.2rem;
+    }
+    .paper-sheet h3 {
+      font-weight: 700;
+      margin-top: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+    .paper-sheet p { margin-bottom: 0.65rem; text-align: justify; }
+    .paper-sheet ul, .paper-sheet ol { margin-left: 1.5rem; margin-bottom: 0.65rem; }
+    .paper-sheet li { margin-bottom: 0.28rem; text-align: justify; }
+    .paper-sheet table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.92em; }
+    .paper-sheet th, .paper-sheet td { border: 1px solid #8b9482; padding: 6px 8px; text-align: left; }
+    .paper-sheet th { background-color: #ecebe2; font-weight: 700; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f6e27a, #d4af37);
+      color: #161f12;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+    .legal-clause {
+      border-left: 3px solid #d4af37;
+      padding-left: 10px;
+      margin: 0.55rem 0;
+      background: #fefce8;
+    }
+    .slide-canvas {
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #161f12 0%, #27351e 60%, #435733 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(212, 175, 55, 0.45);
+    }
+    .slide-canvas.light {
+      background: linear-gradient(135deg, #ffffff 0%, #f7f6f0 100%);
+      color: #1c2419;
+      border: 1px solid #d6d3c4;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #b8bca9; border-radius: 999px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: absolute; left: 0; top: 0; width: 100%;
+        box-shadow: none !important; border: none !important;
+        padding: 0 !important; margin: 0 !important;
+      }
+      @page { size: A4; margin: 3cm 3cm 3cm 3.5cm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER TNI EDITION -->
+  <header class="sticky top-0 z-30 tni-camo-bar text-white shadow-lg border-b-2 border-[#d4af37]/70">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="headerLogo" src="icon.png" alt="@doelPro" class="w-9 h-9 rounded-xl object-cover border-2 border-[#d4af37]/80 shadow shrink-0 bg-[#1f2a1a]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">@doelPro Studio</h1>
+            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v4.0</span>
+          </div>
+          <p class="hidden md:block text-[10px] text-[#e5e8d8] leading-none mt-0.5">TNI Edition · AI Live · SLI-2023 Badan Bahasa · Hukum &amp; Proposal RAB</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-[#d4af37]/30 shrink-0">
+        <button id="tabBtnGeneral" onclick="switchTab('general')" class="tab-btn active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Dokumen Umum</span>
+          <span class="sm:hidden">Umum</span>
+        </button>
+        <button id="tabBtnLegal" onclick="switchTab('legal')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+          <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Dokumen Hukum</span>
+          <span class="sm:hidden">Hukum</span>
+        </button>
+        <button id="tabBtnProposal" onclick="switchTab('proposal')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Proposal &amp; RAB</span>
+          <span class="sm:hidden">Proposal</span>
+        </button>
+      </nav>
+
+      <!-- Settings AI API Key -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openAiModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#d4af37]/50 text-[#f5e396] text-xs font-bold flex items-center gap-1.5 transition" title="Atur Kunci AI Gemini">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span id="aiStatusLabel" class="hidden sm:inline">AI Engine</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ======================= VIEW: DOKUMEN UMUM & HUKUM ======================= -->
+    <section id="viewProcessor" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Controls -->
+      <div class="xl:col-span-5 space-y-4">
+
+        <!-- Mode Banner -->
+        <div id="modeBanner" class="rounded-2xl p-4 tni-camo-bar text-white shadow-md border-l-4 border-[#d4af37] flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-[#d4af37]"></i>
+              <span id="modeBannerTitle" class="text-sm font-bold">Mode Dokumen Umum</span>
+            </div>
+            <p id="modeBannerDesc" class="text-xs text-[#e2e7d5] mt-1 leading-relaxed">
+              Unggah PDF, Word (.docx), atau JPG/PNG. Disusun ulang rapi seperti Proposal sesuai Pedoman SLI-2023 Badan Bahasa &amp; KBBI VI.
+            </p>
+          </div>
+          <span id="modeBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#d4af37] text-[#161f12] shrink-0">UMUM</span>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-[#2f3e24]"></i>
+              1. Lampirkan Dokumen
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button onclick="loadSample('general')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-[#ecebe2] text-[#27351e] hover:bg-[#dfddd0]">Contoh Umum</button>
+              <button onclick="loadSample('legal')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">Contoh Hukum</button>
+            </div>
+          </div>
+
+          <div id="dropZone" class="border-2 border-dashed border-[#a3ab95] hover:border-[#2f3e24] rounded-xl p-4 text-center cursor-pointer bg-[#f8f7f2] transition">
+            <input id="fileInput" type="file" accept=".docx,.doc,.pdf,.jpg,.jpeg,.png,.txt,.md" class="hidden">
+            <div class="flex flex-col items-center gap-1">
+              <i data-lucide="file-up" class="w-6 h-6 text-[#2f3e24]"></i>
+              <p class="text-xs font-bold text-[#1c2419]">Pilih file PDF, Word (.docx), JPG/PNG, atau TXT</p>
+              <p class="text-[11px] text-slate-500">Ekstraksi asli otomatis (PDF.js · Mammoth · OCR)</p>
+            </div>
+          </div>
+
+          <div id="fileInfo" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="fileName" class="text-xs font-bold text-slate-900 truncate"></p>
+              <p id="fileMeta" class="text-[10px] text-emerald-800"></p>
+            </div>
+            <button onclick="clearFile()" class="p-1 rounded hover:bg-emerald-100 text-emerald-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="sourceText" class="text-[11px] font-semibold text-slate-600">Teks Sumber (Otomatis terisi dari file):</label>
+              <span id="sourceWords" class="text-[10px] font-semibold text-[#435733]">0 kata</span>
+            </div>
+            <textarea id="sourceText" rows="5" oninput="updateSourceWords()" placeholder="Unggah dokumen atau tempel teks di sini..." class="w-full rounded-xl border border-[#d6d3c4] p-3 text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
+          </div>
+        </div>
+
+        <!-- Settings Card -->
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#2f3e24]"></i>
+            2. Standar, Gaya Bahasa &amp; Tipografi
+          </h2>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">Gaya Bahasa Output</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-tone="formal" onclick="setTone('formal')" class="tone-btn py-2 rounded-xl text-xs font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]">Formal</button>
+              <button type="button" data-tone="semiformal" onclick="setTone('semiformal')" class="tone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]">Semi Formal</button>
+              <button type="button" data-tone="informal" onclick="setTone('informal')" class="tone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]">Informal</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="writingStandard" class="block text-[11px] font-semibold text-slate-600 mb-1">Standar Penulisan</label>
+              <select id="writingStandard" onchange="onStandardChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
+                <option value="SLI-2023 (Badan Bahasa)" selected>Pedoman Makalah SLI-2023 (Badan Bahasa)</option>
+                <option value="EYD V / KBBI VI">EYD V / KBBI VI (Resmi ID)</option>
+                <option value="Tata Naskah Dinas RI">Tata Naskah Dinas / Surat Resmi</option>
+                <option value="APA 7th Edition">APA 7th Edition</option>
+                <option value="Legal Drafting Standard">Legal Drafting (Kontrak/UU)</option>
+              </select>
+            </div>
+            <div>
+              <label for="targetLang" class="block text-[11px] font-semibold text-slate-600 mb-1">Bahasa Hasil</label>
+              <select id="targetLang" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
+                <option value="id">🇮🇩 Bahasa Indonesia (KBBI)</option>
+                <option value="en">🇬🇧 English (International)</option>
+                <option value="ar">🇸🇦 Bahasa Arab (العربية)</option>
+                <option value="ja">🇯🇵 Bahasa Jepang (日本語)</option>
+                <option value="zh">🇨🇳 Bahasa Mandarin (中文)</option>
+                <option value="fr">🇫🇷 Bahasa Prancis</option>
+                <option value="de">🇩🇪 Bahasa Jerman</option>
+                <option value="es">🇪🇸 Bahasa Spanyol</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="fontFamily" class="block text-[11px] font-semibold text-slate-600 mb-1">Font</label>
+              <select id="fontFamily" onchange="applyTypography()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="'Times New Roman', Times, serif" selected>Times New Roman</option>
+                <option value="Calibri, Arial, sans-serif">Calibri</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Garamond, serif">Garamond</option>
+              </select>
+            </div>
+            <div>
+              <label for="fontSize" class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran</label>
+              <select id="fontSize" onchange="applyTypography()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="10">10 pt</option>
+                <option value="11">11 pt</option>
+                <option value="12" selected>12 pt</option>
+                <option value="13">13 pt</option>
+                <option value="14">14 pt</option>
+              </select>
+            </div>
+            <div>
+              <label for="lineSpacing" class="block text-[11px] font-semibold text-slate-600 mb-1">Spasi</label>
+              <select id="lineSpacing" onchange="applyTypography()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="1.15">1.15</option>
+                <option value="1.5" selected>1.5</option>
+                <option value="2">2.0</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="processBtn" onclick="processDocument()" class="w-full py-3 rounded-xl tni-camo-bar hover:opacity-95 text-[#f6e27a] border border-[#d4af37]/60 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span id="processBtnLabel">Proses &amp; Susun Ulang Rapi</span>
+          </button>
+
+          <div id="processNote" class="hidden text-[11px] text-[#27351e] bg-[#ecebe2] border border-[#d6d3c4] rounded-xl px-3 py-2 font-medium"></div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#27351e]">Log Audit KBBI &amp; SLI-2023</h3>
+            <span id="auditBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecebe2] text-[#27351e]">Siap</span>
+          </div>
+          <div id="auditList" class="text-xs text-slate-600 max-h-44 overflow-y-auto custom-scroll space-y-1">
+            <p class="italic text-slate-400">Hasil koreksi typo, cetak miring asing, dan audit SLI-2023 akan tampil di sini.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live A4 Paper Preview -->
+      <div class="xl:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-[#ecebe2] text-[#1c2419] font-semibold">Kata: <strong id="statWords">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold">Typo: <strong id="statTypos">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-semibold">Miring: <strong id="statItalics">0</strong></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="exportWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Word</button>
+            <button onclick="exportPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF</button>
+            <button onclick="openPptModal()" class="px-3 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c29e2f] text-[#161f12] text-xs font-black flex items-center gap-1"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> PPT</button>
+            <button onclick="copyDoc()" class="px-2.5 py-1.5 rounded-lg bg-[#ecebe2] hover:bg-[#dfddd0] text-[#1c2419] text-xs font-bold"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+
+        <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
+          <div id="printArea" class="paper-sheet rounded-sm p-8 sm:p-12" contenteditable="true" spellcheck="false" style="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;">
+            <div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:12px;margin-bottom:16px;">
+              <p style="text-align:center;font-size:0.78em;letter-spacing:0.16em;text-transform:uppercase;color:#435733;margin-bottom:4px;">@DOELPRO STUDIO v4.0 · TNI EDITION</p>
+              <h1>SELAMAT DATANG DI DOKUMEN RESMI</h1>
+              <p style="text-align:center;font-size:10pt;color:#475569;margin-top:4px;">Standar: <strong>Pedoman Makalah SLI-2023 (Badan Bahasa)</strong> · TNR 12 pt · Spasi 1,5 · A4 (3,5–3–3–3 cm)</p>
+            </div>
+            <h2>I. PENDAHULUAN</h2>
+            <p>Unggah file PDF, Word (.docx), atau JPG/PNG di panel kiri lalu tekan <strong>Proses &amp; Susun Ulang Rapi</strong>. Untuk kualitas penulisan ulang AI penuh (setara editor profesional), masukkan kunci API Gemini gratis pada tombol <strong>AI Engine</strong> di pojok kanan atas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: PROPOSAL & RAB ======================= -->
+    <section id="viewProposal" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="xl:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2 border-b border-[#ecebe2] pb-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#2f3e24]"></i>
+            Generator Proposal Lengkap &amp; RAB
+          </h2>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Judul Proposal</label>
+            <input id="propTitle" type="text" value="Pengembangan Sistem Informasi & Digitalisasi Layanan Terpadu" class="w-full rounded-xl border border-[#d6d3c4] px-3 py-2 text-xs">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori</label>
+              <select id="propCategory" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="teknologi">Teknologi</option>
+                <option value="bisnis">Bisnis</option>
+                <option value="event">Kegiatan / Event</option>
+                <option value="pengadaan">Pengadaan</option>
+                <option value="sosial">Sosial / CSR</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi</label>
+              <input id="propDuration" type="text" value="4 Bulan (16 Minggu)" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="propOrg" type="text" value="PT Aksara Digital Nusantara" placeholder="Pengusul" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
+            <input id="propClient" type="text" value="Direksi & Tim Manajemen Mitra" placeholder="Penerima" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="propBudget" type="number" step="1000000" value="150000000" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs font-bold">
+            <input id="propLocation" type="text" value="Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
+          </div>
+          <textarea id="propGoal" rows="3" class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs">Meningkatkan efisiensi operasional hingga 40%, mempercepat pelaporan real-time, dan mengintegrasikan layanan dalam satu platform terpadu.</textarea>
+          <label class="flex items-center justify-between text-xs font-semibold bg-[#f4f3ec] px-3 py-2 rounded-xl border border-[#d6d3c4]">
+            <span>Hitung PPN 11%</span>
+            <input id="propPpn" type="checkbox" checked onchange="renderRabTable()">
+          </label>
+          <button onclick="generateProposal()" class="w-full py-2.5 rounded-xl tni-camo-bar text-[#f6e27a] font-extrabold text-sm border border-[#d4af37]/60 shadow">
+            Buat Proposal Lengkap &amp; RAB
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#27351e] mb-2">Grafik Alokasi RAB</h3>
+          <div class="relative h-56"><canvas id="rabChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="xl:col-span-8 space-y-4">
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-lg bg-[#ecebe2] text-[#1c2419] text-xs font-extrabold">Grand Total: <span id="propGrandTotalBadge">Rp 0</span></span>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="exportProposalWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">Word</button>
+            <button onclick="exportProposalPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold">PDF</button>
+            <button onclick="openPptModal(true)" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#161f12] text-xs font-black">PPT</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-[#1c2419]">Tabel RAB Interaktif</h3>
+            <button onclick="addRabRow()" class="px-2.5 py-1 rounded-lg bg-[#ecebe2] text-[#27351e] text-xs font-bold">+ Item</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead><tr class="bg-[#ecebe2]"><th class="p-2 border border-[#d6d3c4]">No</th><th class="p-2 border border-[#d6d3c4] text-left">Uraian</th><th class="p-2 border border-[#d6d3c4]">Vol</th><th class="p-2 border border-[#d6d3c4]">Satuan</th><th class="p-2 border border-[#d6d3c4] text-right">Harga</th><th class="p-2 border border-[#d6d3c4] text-right">Jumlah</th><th class="p-2 border border-[#d6d3c4]">Aksi</th></tr></thead>
+              <tbody id="rabTableBody"></tbody>
+              <tfoot id="rabTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
+          <div id="proposalPreviewSheet" class="paper-sheet rounded-sm p-8 sm:p-12" style="font-family:'Times New Roman',Times,serif;font-size:11.5pt;line-height:1.5;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER TNI EDITION -->
+  <footer class="mt-8 tni-camo-bar text-white border-t-2 border-[#d4af37]/70">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <img src="icon.png" alt="@doelPro" class="w-7 h-7 rounded-lg object-cover border border-[#d4af37]/70">
+        <div>
+          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.0 — TNI Edition</span></p>
+          <p class="text-[10px] text-[#dce2ce]">Live Auto-Update · Pedoman SLI-2023 · KBBI VI</p>
+        </div>
+      </div>
+      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.0 — Siap Ekspor Word, PDF &amp; PPT</p>
+    </div>
+  </footer>
+
+  <!-- AI API KEY MODAL -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#d4af37]/50">
+      <div class="tni-camo-bar px-5 py-3.5 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-[#f6e27a]"></i> Pengaturan AI Engine (Gemini)</h3>
+        <button onclick="closeAiModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700">
+        <p class="leading-relaxed">Masukkan <strong>Google Gemini API Key</strong> (gratis dari Google AI Studio) agar penyusunan ulang PDF, terjemahan, &amp; analisis hukum menggunakan <strong>AI sungguhan</strong> — bukan sekadar aturan teks. Kunci disimpan <em>hanya</em> di perangkat Anda sendiri.</p>
+        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-[#d6d3c4] px-3 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#435733]">
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button onclick="clearAiKey()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold">Hapus Key</button>
+          <button onclick="saveAiKey()" class="px-4 py-2 rounded-lg tni-camo-bar text-[#f6e27a] font-bold border border-[#d4af37]/60">Simpan &amp; Aktifkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PPT MODAL -->
+  <div id="pptModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Ringkasan Presentasi (PPT Deck)</h3>
+        <div class="flex gap-2">
+          <button onclick="downloadPptDeck()" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#161f12] text-xs font-black">Unduh Deck</button>
+          <button onclick="closePptModal()" class="p-1 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="p-5 bg-[#e3e2d8] flex-1 overflow-y-auto"><div id="slideStage" class="slide-canvas max-w-3xl mx-auto p-8 flex flex-col justify-between"></div></div>
+      <div class="px-5 py-3 border-t flex items-center justify-between text-xs">
+        <button onclick="prevSlide()" class="px-3 py-1.5 rounded-lg border font-semibold">Sebelumnya</button>
+        <span id="slideCounter" class="font-bold">1 / 5</span>
+        <button onclick="nextSlide()" class="px-3 py-1.5 rounded-lg tni-camo-bar text-[#f6e27a] font-bold">Selanjutnya</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const KBBI_TYPOS = {
+      'aktifitas':'aktivitas','analisa':'analisis','apotik':'apotek','antri':'antre','atlit':'atlet',
+      'detil':'detail','diagnosa':'diagnosis','efektifitas':'efektivitas','ekstrim':'ekstrem',
+      'fotocopy':'fotokopi','frekwensi':'frekuensi','hakekat':'hakikat','himbau':'imbau',
+      'hipotesa':'hipotesis','hutang':'utang','ijasah':'ijazah','ijin':'izin','karir':'karier',
+      'karna':'karena','katagori':'kategori','kawatir':'khawatir','komersil':'komersial',
+      'komplit':'komplet','konkrit':'konkret','kreatifitas':'kreativitas','kwalitas':'kualitas',
+      'kwitansi':'kuitansi','legalisir':'legalisasi','lembab':'lembap','materai':'meterai',
+      'merubah':'mengubah','metoda':'metode','milyar':'miliar','nasehat':'nasihat','nopember':'November',
+      'obyek':'objek','omset':'omzet','orisinil':'orisinal','pondasi':'fondasi','praktek':'praktik',
+      'produktifitas':'produktivitas','propinsi':'provinsi','rapih':'rapi','realita':'realitas',
+      'resiko':'risiko','respon':'respons','sekedar':'sekadar','sekertaris':'sekretaris',
+      'seksama':'saksama','silahkan':'silakan','sistim':'sistem','standarisasi':'standardisasi',
+      'standard':'standar','subyek':'subjek','syah':'sah','tekhnik':'teknik','tehnologi':'teknologi',
+      'terimakasih':'terima kasih','terlanjur':'telanjur','terpercaya':'tepercaya','trilyun':'triliun',
+      'walikota':'wali kota','jaman':'zaman','yg':'yang','dgn':'dengan','utk':'untuk','dlm':'dalam',
+      'pd':'pada','tsb':'tersebut','krn':'karena','tp':'tetapi','tdk':'tidak','sbg':'sebagai'
+    };
+
+    const FOREIGN_TERMS = [
+      'force majeure','mutatis mutandis','per se','mens rea','de facto','de jure','ad hoc','pro bono',
+      'prima facie','bona fide','mala fide','status quo','due diligence','arbitration','workflow',
+      'feedback','stakeholder','dashboard','framework','software','hardware','database','real-time',
+      'best practice','key performance indicator','standard operating procedure','milestone','roadmap',
+      'deliverable','invoice','budget','workshop','online','offline','update','review','draft','typo'
+    ];
+
+    let currentTab = 'general', currentTone = 'formal', rabItems = [], rabChart = null, pptSlides = [], slideIdx = 0;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupDrop();
+      updateAiLabel();
+      initDefaultRab();
+      generateProposal(true);
+    });
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const bg = { success:'bg-[#27351e] border-[#d4af37]', info:'bg-slate-800 border-slate-500', warn:'bg-amber-700 border-amber-300', error:'bg-rose-700 border-rose-300' }[type] || 'bg-slate-800';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-white text-xs font-bold shadow-xl ${bg}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function formatRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
+    // AI API Key Management
+    function getAiKey() { try { return localStorage.getItem('doelpro_gemini_key') || ''; } catch (e) { return ''; } }
+    function updateAiLabel() {
+      const has = !!getAiKey();
+      document.getElementById('aiStatusLabel').textContent = has ? 'AI Aktif ✓' : 'AI Engine';
+      document.getElementById('processBtnLabel').textContent = has ? 'Proses dengan AI Gemini' : 'Proses & Susun Ulang Rapi';
+    }
+    function openAiModal() { document.getElementById('geminiKeyInput').value = getAiKey(); document.getElementById('aiModal').classList.remove('hidden'); }
+    function closeAiModal() { document.getElementById('aiModal').classList.add('hidden'); }
+    function saveAiKey() {
+      const k = document.getElementById('geminiKeyInput').value.trim();
+      try { localStorage.setItem('doelpro_gemini_key', k); } catch (e) {}
+      updateAiLabel(); closeAiModal();
+      showToast(k ? 'AI Gemini diaktifkan! Hasil akan ditulis ulang dengan AI penuh.' : 'Mode offline aktif.', 'success');
+    }
+    function clearAiKey() {
+      try { localStorage.removeItem('doelpro_gemini_key'); } catch (e) {}
+      document.getElementById('geminiKeyInput').value = '';
+      updateAiLabel(); closeAiModal();
+      showToast('Kunci API dihapus. Kembali ke mode offline.', 'info');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['tabBtnGeneral','tabBtnLegal','tabBtnProposal'].forEach(id => {
+        const b = document.getElementById(id);
+        b.classList.remove('active');
+        b.classList.add('text-[#e6e9da]');
+      });
+      const activeId = tab === 'general' ? 'tabBtnGeneral' : tab === 'legal' ? 'tabBtnLegal' : 'tabBtnProposal';
+      document.getElementById(activeId).classList.add('active');
+      document.getElementById(activeId).classList.remove('text-[#e6e9da]');
+
+      if (tab === 'proposal') {
+        document.getElementById('viewProcessor').classList.add('hidden');
+        document.getElementById('viewProposal').classList.remove('hidden');
+        setTimeout(renderRabChart, 60);
+      } else {
+        document.getElementById('viewProposal').classList.add('hidden');
+        document.getElementById('viewProcessor').classList.remove('hidden');
+        document.getElementById('modeBannerTitle').textContent = tab === 'legal' ? 'Mode Dokumen Hukum (Legal Drafting)' : 'Mode Dokumen Umum';
+        document.getElementById('modeBadge').textContent = tab === 'legal' ? 'HUKUM' : 'UMUM';
+        if (tab === 'legal') document.getElementById('writingStandard').value = 'Legal Drafting Standard';
+      }
+    }
+
+    function setTone(t) {
+      currentTone = t;
+      document.querySelectorAll('.tone-btn').forEach(b => {
+        const on = b.dataset.tone === t;
+        b.className = on ? 'tone-btn py-2 rounded-xl text-xs font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]' : 'tone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]';
+      });
+    }
+
+    function onStandardChange() {
+      if (document.getElementById('writingStandard').value === 'SLI-2023 (Badan Bahasa)') {
+        document.getElementById('fontFamily').value = "'Times New Roman', Times, serif";
+        document.getElementById('fontSize').value = '12';
+        document.getElementById('lineSpacing').value = '1.5';
+        applyTypography();
+      }
+    }
+
+    function applyTypography() {
+      const s = document.getElementById('printArea');
+      s.style.fontFamily = document.getElementById('fontFamily').value;
+      s.style.fontSize = document.getElementById('fontSize').value + 'pt';
+      s.style.lineHeight = document.getElementById('lineSpacing').value;
+    }
+
+    function setupDrop() {
+      const dz = document.getElementById('dropZone'), inp = document.getElementById('fileInput');
+      dz.onclick = () => inp.click();
+      inp.onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+      dz.ondragover = e => e.preventDefault();
+      dz.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+    }
+
+    async function handleFile(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('fileMeta').textContent = 'Membaca isi dokumen...';
+      document.getElementById('fileInfo').classList.remove('hidden');
+      const box = document.getElementById('sourceText');
+      try {
+        if (['txt','md','csv'].includes(ext)) {
+          box.value = (await file.text()).trim();
+        } else if (ext === 'pdf' && typeof pdfjsLib !== 'undefined') {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const pages = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const pg = await pdf.getPage(p);
+            const tc = await pg.getTextContent();
+            let lines = [], cur = '', lastY = null;
+            for (const it of tc.items) {
+              const y = it.transform ? it.transform[5] : null;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                if (cur.trim()) lines.push(cur.trim());
+                cur = it.str;
+              } else {
+                cur += (cur && !cur.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str;
+              }
+              if (y !== null) lastY = y;
+            }
+            if (cur.trim()) lines.push(cur.trim());
+            pages.push(lines.join('\n'));
+          }
+          box.value = pages.join('\n\n').trim();
+          document.getElementById('fileMeta').textContent = `PDF · ${pdf.numPages} halaman terbaca`;
+        } else if (ext === 'docx' && typeof mammoth !== 'undefined') {
+          const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+          box.value = (r.value || '').trim();
+          document.getElementById('fileMeta').textContent = 'Word (.docx) berhasil dibaca';
+        } else if (['jpg','jpeg','png','webp'].includes(ext) && typeof Tesseract !== 'undefined') {
+          document.getElementById('fileMeta').textContent = 'Menjalankan OCR gambar...';
+          const r = await Tesseract.recognize(file, 'ind+eng');
+          box.value = (r.data.text || '').trim();
+          document.getElementById('fileMeta').textContent = 'Gambar OCR selesai';
+        }
+        updateSourceWords();
+        showToast('Isi dokumen berhasil diekstrak!');
+      } catch (err) {
+        showToast('Gagal membaca file. Pastikan format didukung.', 'error');
+      }
+    }
+
+    function clearFile() {
+      document.getElementById('fileInput').value = '';
+      document.getElementById('fileInfo').classList.add('hidden');
+    }
+
+    function loadSample(t) {
+      switchTab(t);
+      document.getElementById('sourceText').value = t === 'legal'
+        ? 'PERJANJIAN KERJA SAMA\nPASAL 1 - RUANG LINGKUP\n1.1 Pihak Pertama wajib memberikan layanan secara bona fide.\nPASAL 2 - FORCE MAJEURE\n2.1 Apabila terjadi force majeure, kedua pihak wajib memberitahukan tertulis.'
+        : 'LAPORAN ANALISA AKTIFITAS DIGITAL\n1. Pendahuluan\nUntuk meningkatkan kwalitas layanan dan mengurangi resiko kesalahan input, tim melakukan analisa sistim kerja serta feedback dari stakeholder.\n2. Rencana\nH - 14 Persiapan & rapat awal\nH - 7 Sosialisasi ke seluruh unit';
+      updateSourceWords();
+    }
+
+    function updateSourceWords() {
+      const t = document.getElementById('sourceText').value.trim();
+      document.getElementById('sourceWords').textContent = (t ? t.split(/\s+/).length : 0) + ' kata';
+    }
+
+    async function processDocument() {
+      const raw = document.getElementById('sourceText').value.trim();
+      if (!raw) { showToast('Mohon unggah file atau isi teks terlebih dahulu.', 'warn'); return; }
+      const note = document.getElementById('processNote');
+      const apiKey = getAiKey();
+
+      if (apiKey) {
+        note.classList.remove('hidden');
+        note.textContent = 'Memproses dengan AI Gemini sungguhan — menyusun ulang struktur setara Proposal & standar KBBI...';
+        try {
+          const std = document.getElementById('writingStandard').value;
+          const lang = document.getElementById('targetLang').selectedOptions[0].text;
+          const prompt = `Anda adalah editor profesional berbahasa Indonesia dan ahli hukum. Susun ulang dokumen berikut agar SANGAT RAPI seperti laporan/proposal eksekutif dengan HTML bersih (hanya tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown).
+Aturan wajib:
+- Mode: ${currentTab === 'legal' ? 'Dokumen Hukum (Legal Drafting)' : 'Dokumen Umum'}
+- Gaya bahasa: ${currentTone}
+- Standar: ${std}
+- Bahasa output: ${lang}
+- Hapus footer halaman yang berulang & angka halaman nyasar.
+- Koreksi typo sesuai KBBI, miringkan istilah asing/hukum dengan <em>.
+- Gabungkan kalimat terpotong menjadi paragraf utuh rata kanan-kiri, kelompokkan daftar jadi <ul>/<ol>, dan jadwal (H-14/tanggal) jadi <table>.
+
+Teks dokumen:
+${raw.slice(0, 28000)}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          if (!res.ok) throw new Error('API Error ' + res.status);
+          const data = await res.json();
+          let htmlOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          htmlOut = htmlOut.replace(/^```html\s*/i, '').replace(/```$/i, '').trim();
+          if (htmlOut) {
+            document.getElementById('printArea').innerHTML = htmlOut;
+            applyTypography();
+            document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
+            document.getElementById('auditBadge').textContent = 'AI Gemini ✓';
+            document.getElementById('auditList').innerHTML = '<p class="text-emerald-800 font-semibold">✓ Dokumen berhasil disusun ulang sepenuhnya oleh AI Gemini.</p>';
+            note.classList.add('hidden');
+            showToast('Dokumen selesai disusun ulang oleh AI Gemini!');
+            return;
+          }
+        } catch (err) {
+          note.textContent = 'Koneksi AI Gemini gagal — otomatis beralih ke mode perapi lokal.';
+        }
+      }
+
+      // Clean Smart Local Formatter Fallback
+      let txt = raw, typoCount = 0;
+      const italicSet = new Set();
+      Object.keys(KBBI_TYPOS).forEach(bad => {
+        const re = new RegExp(`\\b${bad}\\b`, 'gi');
+        if (re.test(txt)) { typoCount++; txt = txt.replace(re, KBBI_TYPOS[bad]); }
+      });
+
+      const lines = txt.split(/\r?\n/).map(l => l.trim());
+      const freq = {};
+      lines.forEach(l => {
+        if (!l) return;
+        const norm = l.replace(/[\s\-–]*\b\d{1,3}$/, '').trim().toLowerCase();
+        if (norm.length >= 12) freq[norm] = (freq[norm] || 0) + 1;
+      });
+      const cleaned = lines.filter(l => {
+        if (!l) return true;
+        if (/^\d{1,3}$/.test(l)) return false;
+        const norm = l.replace(/[\s\-–]*\b\d{1,3}$/, '').trim().toLowerCase();
+        return !(freq[norm] >= 2);
+      });
+
+      const italicize = (s) => {
+        let out = s;
+        FOREIGN_TERMS.forEach(term => {
+          const re = new RegExp(`(?<!<em>)\\b(${term})\\b(?!</em>)`, 'gi');
+          if (re.test(out)) { italicSet.add(term); out = out.replace(re, '<em>$1</em>'); }
+        });
+        return out;
+      };
+
+      const title = cleaned.find(Boolean) || 'DOKUMEN RESMI';
+      let parts = [`<div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:10px;margin-bottom:14px;"><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;font-size:0.85em;color:#475569;">Standar: <strong>${escapeHtml(document.getElementById('writingStandard').value)}</strong> · Gaya: <strong>${currentTone}</strong></p></div>`];
+      let para = '', list = [];
+      const flushP = () => { if (para) { parts.push(`<p>${italicize(escapeHtml(para))}</p>`); para = ''; } };
+      const flushL = () => { if (list.length) { parts.push('<ul>' + list.map(x => `<li>${x}</li>`).join('') + '</ul>'); list = []; } };
+
+      let started = false;
+      for (const l of cleaned) {
+        if (!started && l === title) { started = true; continue; }
+        if (!l) { flushP(); continue; }
+        if (/^(BAGIAN|BAB|PASAL|TUJUAN|SASARAN|DASAR HUKUM|AGENDA|PENUTUP|PENDAHULUAN|SIMPULAN)/i.test(l) && l.length < 95) {
+          flushP(); flushL(); parts.push(`<h2>${escapeHtml(l.toUpperCase())}</h2>`);
+        } else if (l.length < 75 && !/[.!?]$/.test(l) && !para) {
+          list.push(italicize(escapeHtml(l)));
+        } else {
+          flushL(); para += (para ? ' ' : '') + l;
+          if (/[.!?]$/.test(l) && para.length > 140) flushP();
+        }
+      }
+      flushP(); flushL();
+
+      document.getElementById('printArea').innerHTML = parts.join('\n');
+      applyTypography();
+      document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
+      document.getElementById('statTypos').textContent = typoCount;
+      document.getElementById('statItalics').textContent = italicSet.size;
+      document.getElementById('auditBadge').textContent = 'Lokal Rapi';
+      document.getElementById('auditList').innerHTML = `<p>✓ ${typoCount} typo KBBI diperbaiki · ${italicSet.size} istilah asing dicetak miring.</p><p class="text-[11px] text-amber-800 mt-1">Tips: Masukkan API Key di tombol <strong>AI Engine</strong> agar teks dirombak penuh oleh AI Gemini.</p>`;
+      note.classList.add('hidden');
+      showToast('Dokumen selesai dirapikan!');
+    }
+
+    function exportWord() {
+      const content = document.getElementById('printArea').innerHTML;
+      const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>@page{size:A4;margin:3cm 3cm 3cm 3.5cm;}body{font-family:'Times New Roman';font-size:12pt;line-height:1.5;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #666;padding:6px;}</style></head><body>${content}</body></html>`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/msword' }));
+      a.download = 'doelPro_Dokumen.doc';
+      a.click();
+    }
+    function exportPDF() { window.print(); }
+    function copyDoc() { navigator.clipboard?.writeText(document.getElementById('printArea').innerText); showToast('Disalin!'); }
+
+    // Proposal & RAB
+    function initDefaultRab() {
+      rabItems = [
+        { name:'Perencanaan & Desain Sistem', vol:1, unit:'Paket', price:22000000 },
+        { name:'Pengembangan & Integrasi Utama', vol:1, unit:'Paket', price:58000000 },
+        { name:'Infrastruktur & Keamanan (1 Thn)', vol:12, unit:'Bulan', price:2500000 },
+        { name:'Uji Mutu & Pelatihan Tim', vol:1, unit:'Paket', price:18000000 },
+        { name:'Dukungan & Maintenance', vol:4, unit:'Bulan', price:5500000 }
+      ];
+    }
+    function addRabRow() { rabItems.push({ name:'Item Baru', vol:1, unit:'Paket', price:5000000 }); renderRabTable(); renderProposalSheet(); }
+    function removeRabRow(i) { if (rabItems.length > 1) { rabItems.splice(i,1); renderRabTable(); renderProposalSheet(); } }
+    function updateRab(i, k, v) { rabItems[i][k] = (k==='vol'||k==='price') ? Math.max(0, Number(v)||0) : v; renderRabTable(); renderProposalSheet(); }
+    function calcTotals() {
+      const sub = rabItems.reduce((a,b) => a + b.vol*b.price, 0);
+      const ppnOn = document.getElementById('propPpn').checked;
+      const ppn = ppnOn ? sub*0.11 : 0;
+      return { sub, ppn, total: sub+ppn, ppnOn };
+    }
+    function renderRabTable() {
+      document.getElementById('rabTableBody').innerHTML = rabItems.map((it,i) => `<tr><td class="p-1.5 border text-center">${i+1}</td><td class="p-1.5 border"><input class="w-full bg-transparent" value="${escapeHtml(it.name)}" onchange="updateRab(${i},'name',this.value)"></td><td class="p-1.5 border text-center"><input type="number" class="w-12 text-center bg-transparent" value="${it.vol}" onchange="updateRab(${i},'vol',this.value)"></td><td class="p-1.5 border text-center"><input class="w-14 text-center bg-transparent" value="${escapeHtml(it.unit)}" onchange="updateRab(${i},'unit',this.value)"></td><td class="p-1.5 border text-right"><input type="number" class="w-24 text-right bg-transparent" value="${it.price}" onchange="updateRab(${i},'price',this.value)"></td><td class="p-1.5 border text-right font-bold">${formatRp(it.vol*it.price)}</td><td class="p-1.5 border text-center"><button onclick="removeRabRow(${i})" class="text-rose-600 font-bold">×</button></td></tr>`).join('');
+      const { sub, ppn, total, ppnOn } = calcTotals();
+      document.getElementById('rabTableFoot').innerHTML = `<tr class="bg-slate-50 font-semibold"><td colspan="5" class="p-2 border text-right">Subtotal</td><td class="p-2 border text-right">${formatRp(sub)}</td><td class="border"></td></tr>${ppnOn?`<tr><td colspan="5" class="p-2 border text-right">PPN 11%</td><td class="p-2 border text-right">${formatRp(ppn)}</td><td class="border"></td></tr>`:''}<tr class="bg-[#ecebe2] font-extrabold"><td colspan="5" class="p-2 border text-right">GRAND TOTAL</td><td class="p-2 border text-right">${formatRp(total)}</td><td class="border"></td></tr>`;
+      document.getElementById('propGrandTotalBadge').textContent = formatRp(total);
+      renderRabChart();
+    }
+    function renderRabChart() {
+      const cv = document.getElementById('rabChart'); if (!cv) return;
+      if (rabChart) rabChart.destroy();
+      rabChart = new Chart(cv.getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: rabItems.map(x => x.name.slice(0,20)), datasets: [{ data: rabItems.map(x => x.vol*x.price), backgroundColor: ['#27351e','#435733','#d4af37','#6b7f52','#182214','#8c9a68'] }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:10 } } } } }
+      });
+    }
+    function generateProposal(silent=false) {
+      if (!silent) {
+        const b = Number(document.getElementById('propBudget').value) || 150000000;
+        const base = document.getElementById('propPpn').checked ? b/1.11 : b;
+        const pcts = [0.16, 0.42, 0.16, 0.14, 0.12];
+        rabItems = rabItems.slice(0,5).map((it,i) => ({ ...it, price: Math.round((base*(pcts[i]||0.1))/it.vol/1000)*1000 }));
+      }
+      renderRabTable(); renderProposalSheet();
+      if (!silent) showToast('Proposal & RAB diperbarui!');
+    }
+    function renderProposalSheet() {
+      const title = document.getElementById('propTitle').value, org = document.getElementById('propOrg').value, client = document.getElementById('propClient').value, dur = document.getElementById('propDuration').value, loc = document.getElementById('propLocation').value, goal = document.getElementById('propGoal').value;
+      const { sub, ppn, total, ppnOn } = calcTotals();
+      const rows = rabItems.map((it,i) => `<tr><td style="text-align:center">${i+1}</td><td>${escapeHtml(it.name)}</td><td style="text-align:center">${it.vol} ${escapeHtml(it.unit)}</td><td style="text-align:right">${formatRp(it.price)}</td><td style="text-align:right">${formatRp(it.vol*it.price)}</td></tr>`).join('');
+      document.getElementById('proposalPreviewSheet').innerHTML = `<div style="text-align:center;border-bottom:3px double #182214;padding-bottom:12px;margin-bottom:16px;"><p style="text-align:center;font-size:0.8em;letter-spacing:0.15em;color:#435733;">PROPOSAL RESMI &amp; RAB</p><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;">Oleh: <strong>${escapeHtml(org)}</strong> · Kepada: <strong>${escapeHtml(client)}</strong><br>${escapeHtml(loc)} · ${escapeHtml(dur)}</p></div><h2>BAB I. PENDAHULUAN</h2><p>${escapeHtml(goal)}</p><h2>BAB II. RENCANA ANGGARAN BIAYA (RAB)</h2><table><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>${rows}<tr><td colspan="4" style="text-align:right"><strong>Subtotal</strong></td><td style="text-align:right"><strong>${formatRp(sub)}</strong></td></tr>${ppnOn?`<tr><td colspan="4" style="text-align:right">PPN 11%</td><td style="text-align:right">${formatRp(ppn)}</td></tr>`:''}<tr style="background:#ecebe2"><td colspan="4" style="text-align:right"><strong>GRAND TOTAL</strong></td><td style="text-align:right"><strong>${formatRp(total)}</strong></td></tr></tbody></table><h2>BAB III. PENUTUP</h2><p>Demikian proposal ini disampaikan untuk menjadi bahan pertimbangan. Atas kerja sama <strong>${escapeHtml(client)}</strong>, kami ucapkan terima kasih.</p>`;
+    }
+    function exportProposalWord() {
+      const html = document.getElementById('proposalPreviewSheet').innerHTML;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff', `<html><head><meta charset='utf-8'></head><body>${html}</body></html>`], { type:'application/msword' }));
+      a.download = 'Proposal_RAB_doelPro.doc'; a.click();
+    }
+    function exportProposalPDF() {
+      const orig = document.getElementById('printArea').innerHTML;
+      document.getElementById('printArea').innerHTML = document.getElementById('proposalPreviewSheet').innerHTML;
+      setTimeout(() => { window.print(); document.getElementById('printArea').innerHTML = orig; }, 200);
+    }
+
+    // PPT Deck
+    function openPptModal(fromProp=false) {
+      if (fromProp || currentTab==='proposal') {
+        const { total } = calcTotals();
+        pptSlides = [
+          { d:true, k:'PROPOSAL RESMI', t:document.getElementById('propTitle').value, sub:`Grand Total RAB: ${formatRp(total)}` },
+          { d:false, k:'TUJUAN', t:'Sasaran Strategis', b:[document.getElementById('propGoal').value] },
+          { d:false, k:'ANGGARAN', t:'Ringkasan RAB', b:rabItems.slice(0,5).map(x=>`${x.name}: ${formatRp(x.vol*x.price)}`) },
+          { d:true, k:'PENUTUP', t:'Siap Dilaksanakan', sub:document.getElementById('propOrg').value }
+        ];
+      } else {
+        const h1 = document.getElementById('printArea').querySelector('h1')?.innerText || 'Ringkasan Dokumen';
+        const hs = [...document.getElementById('printArea').querySelectorAll('h2')].map(x=>x.innerText).slice(0,5);
+        pptSlides = [
+          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.0 — TNI Edition' },
+          { d:false, k:'STRUKTUR', t:'Pokok Bahasan', b:hs.length?hs:['Pendahuluan','Isi Utama','Penutup'] },
+          { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word, PDF & Presentasi' }
+        ];
+      }
+      slideIdx = 0; renderSlide(); document.getElementById('pptModal').classList.remove('hidden');
+    }
+    function closePptModal() { document.getElementById('pptModal').classList.add('hidden'); }
+    function renderSlide() {
+      const s = pptSlides[slideIdx], el = document.getElementById('slideStage');
+      el.className = `slide-canvas max-w-3xl mx-auto p-8 flex flex-col justify-between ${s.d?'':'light'}`;
+      el.innerHTML = `<div class="text-xs font-bold tracking-widest ${s.d?'text-[#f6e27a]':'text-[#435733]'}">${escapeHtml(s.k)}</div><div class="my-auto"><h2 class="text-2xl font-extrabold">${escapeHtml(s.t)}</h2>${s.sub?`<p class="mt-3 opacity-85">${escapeHtml(s.sub)}</p>`:''}${s.b?`<ul class="list-disc ml-5 mt-3 space-y-1.5 text-sm">${s.b.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}</div><div class="text-[11px] opacity-60 flex justify-between"><span>@doelPro Studio v4.0</span><span>${slideIdx+1}/${pptSlides.length}</span></div>`;
+      document.getElementById('slideCounter').textContent = `${slideIdx+1} / ${pptSlides.length}`;
+    }
+    function prevSlide() { slideIdx = (slideIdx - 1 + pptSlides.length) % pptSlides.length; renderSlide(); }
+    function nextSlide() { slideIdx = (slideIdx + 1) % pptSlides.length; renderSlide(); }
+    function downloadPptDeck() {
+      const html = pptSlides.map(s => `<section style="width:960px;height:540px;margin:16px auto;padding:40px;font-family:Arial;${s.d?'background:#1f2a1a;color:#fff;':'background:#fff;color:#111;border:1px solid #ccc;'}"><h3>${escapeHtml(s.k)}</h3><h1>${escapeHtml(s.t)}</h1>${s.sub?`<p>${escapeHtml(s.sub)}</p>`:''}${s.b?`<ul>${s.b.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}</section>`).join('');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([`<html><body>${html}</body></html>`], { type:'text/html' }));
+      a.download = 'PPT_doelPro_v4.html'; a.click();
+    }
+  </script>
+</body>
+</html>
